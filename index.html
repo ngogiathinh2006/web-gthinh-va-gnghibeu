@@ -263,6 +263,30 @@ input[type=date]{border:0;background:var(--surface-2);border-radius:10px;padding
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .spin{width:18px;height:18px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+.no-motion *,.no-motion *::before,.no-motion *::after{animation:none!important;transition:none!important}
+.settings .section-label.first{margin-top:4px}
+.settings .row{padding:9px 0}
+.row-label{display:flex;flex-direction:column;min-width:0}
+.row-label small{font-size:12.5px;color:var(--ink-2);margin-top:1px}
+.row.col{flex-direction:column;align-items:stretch;gap:10px;padding:12px 0}
+.seg{flex:none}
+.seg button{padding:6px 12px}
+.switch{flex:none;width:51px;height:31px;border-radius:999px;background:var(--hair);position:relative;transition:background .2s}
+.switch i{position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.18);transition:transform .2s}
+.switch[aria-checked="true"]{background:var(--bloom)}
+.switch[aria-checked="true"] i{transform:translateX(20px)}
+.swatches{display:flex;justify-content:space-between;gap:6px}
+.swatch{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--ink-2);flex:1}
+.swatch i{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--sw) 55%,var(--sw2) 55%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.swatch.on{color:var(--ink);font-weight:600}
+.swatch.on i{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--surface);border:1px solid var(--hair);border-radius:var(--r-md);padding:14px 16px;display:flex;flex-direction:column}
+.stat b{font-size:28px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.stat span{font-size:14px;color:var(--ink)}
+.stat small{font-size:12.5px;color:var(--ink-2);margin-top:2px}
+.cover.hidden img{filter:blur(28px) saturate(.9);transform:scale(1.12)}
+.cover .veil{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:15px;font-weight:600;text-shadow:0 1px 8px rgba(0,0,0,.35)}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -501,11 +525,42 @@ function loadScript(src) {
   return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.append(s); });
 }
 
+/* ============ Cài đặt trên máy này (lưu riêng từng điện thoại) ============ */
+const PALETTES = {
+  hong:  { name: "Hồng",      tint: "#ffcce1", t2L: "#ffe6f0", bgL: "#fffafc", s2L: "#fff2f7", accL: "#c2416f", accD: "#ff9fc4", blL: "#e0558b", blD: "#ff7fb0" },
+  dao:   { name: "Đào",       tint: "#ffd8c2", t2L: "#ffece1", bgL: "#fffaf7", s2L: "#fff3ec", accL: "#b0502a", accD: "#ffb48f", blL: "#e8733f", blD: "#ff9a66" },
+  oai:   { name: "Oải hương", tint: "#dcd0ff", t2L: "#eee8ff", bgL: "#fbfaff", s2L: "#f4f1ff", accL: "#6447c0", accD: "#b9a6ff", blL: "#8a6ee0", blD: "#a891ff" },
+  bacha: { name: "Bạc hà",    tint: "#c8eedd", t2L: "#e4f7ee", bgL: "#f8fdfa", s2L: "#edf9f3", accL: "#2b7655", accD: "#8fdcb8", blL: "#3fa577", blD: "#6fd0a3" },
+  troi:  { name: "Trời",      tint: "#cce4ff", t2L: "#e6f1ff", bgL: "#f8fbff", s2L: "#edf4ff", accL: "#2c5fa8", accD: "#9cc6ff", blL: "#3d82e0", blD: "#7ab4ff" },
+};
+const PREF_DEFAULTS = { theme: "auto", accent: "hong", size: "m", homeView: "total", dayOne: false, hideCover: false, motion: true, startTab: "home" };
+const prefs = (() => { try { return { ...PREF_DEFAULTS, ...(JSON.parse(lsGet("anhvaem.prefs")) || {}) }; } catch { return { ...PREF_DEFAULTS }; } })();
+const darkMQ = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
+const isDark = () => prefs.theme === "dark" || (prefs.theme === "auto" && !!darkMQ?.matches);
+function applyPrefs() {
+  const root = document.documentElement, dark = isDark(), p = PALETTES[prefs.accent] || PALETTES.hong;
+  if (prefs.theme === "auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", prefs.theme);
+  const set = (k, v) => root.style.setProperty(k, v);
+  set("--tint", p.tint); set("--leaf", p.tint);
+  set("--tint-2", dark ? p.tint.replace(/^#(..)(..)(..)$/, (_, r, g, b) => `rgba(${parseInt(r, 16)},${parseInt(g, 16)},${parseInt(b, 16)},.13)`) : p.t2L);
+  set("--accent", dark ? p.accD : p.accL);
+  set("--bloom", dark ? p.blD : p.blL);
+  if (dark) { root.style.removeProperty("--bg"); root.style.removeProperty("--surface-2"); }
+  else { set("--bg", p.bgL); set("--surface-2", p.s2L); }
+  root.style.zoom = { s: "0.92", m: "1", l: "1.1" }[prefs.size] || "1";
+  root.classList.toggle("no-motion", !prefs.motion);
+  const bg = getComputedStyle(root).getPropertyValue("--bg").trim();
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", bg));
+}
+function setPref(k, v) { prefs[k] = v; lsSet("anhvaem.prefs", JSON.stringify(prefs)); applyPrefs(); }
+darkMQ?.addEventListener?.("change", () => { if (prefs.theme === "auto") applyPrefs(); });
+applyPrefs();
+
 /* ============ Trạng thái ============ */
 const state = {
   entries: [], covers: [], waterings: [], notes: [], loaded: false,
   me: lsGet("anhvaem.me"), // "anh" | "em"
-  detail: false, tab: "home",
+  detail: prefs.homeView === "ymd", revealed: false, tab: "home",
 };
 let store = LocalStore;
 const NAME = { anh: "Anh", em: "Em" };
@@ -514,7 +569,7 @@ const coverUrl = () => (state.covers[0] ? store.photoUrl(state.covers[0].photo_p
 /* ============ Trang: Hôm nay ============ */
 function renderHome() {
   const root = $("#view-home");
-  const t = todayISO(), days = daysBetween(CONFIG.START_DATE, t), ymd = diffYMD(CONFIG.START_DATE, t);
+  const t = todayISO(), days = daysBetween(CONFIG.START_DATE, t) + (prefs.dayOne ? 1 : 0), ymd = diffYMD(CONFIG.START_DATE, t);
 
   const parts = [];
   if (ymd.y > 0) parts.push([ymd.y, "năm"]);
@@ -558,8 +613,9 @@ function renderHome() {
   put(root, 
     h("header", { class: "top", style: "justify-content:flex-end" },
       h("button", { class: "icon-btn", "aria-label": "Cài đặt", onclick: openSettings }, icon("settings"))),
-    h("figure", { class: "cover" },
+    h("figure", { class: "cover" + (prefs.hideCover && !state.revealed ? " hidden" : "") },
       h("img", { src: coverUrl(), alt: "Ảnh chung của anh và em", decoding: "async", onclick: () => openLightbox(coverUrl()) }),
+      prefs.hideCover && !state.revealed ? h("button", { class: "veil", onclick: () => { state.revealed = true; renderHome(); } }, "Chạm để xem ảnh") : null,
       h("button", { class: "glass-btn", onclick: openCoverSheet }, icon("photo"), "Đổi ảnh")),
     counter,
     h("p", { class: "since" }, `${CONFIG.SINCE_TEXT} ${longDate(CONFIG.START_DATE).replace(/^./, (c) => c.toLowerCase())}`),
@@ -632,7 +688,7 @@ function treeSkeleton() {
 }
 function hashStr(s) { let x = 0; for (const c of String(s)) x = (x * 31 + c.charCodeAt(0)) | 0; return Math.abs(x); }
 const addDays = (iso, n) => new Date(utc(iso) + n * 864e5).toISOString().slice(0, 10);
-const reduceMotion = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+const reduceMotion = () => !prefs.motion || !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const dmy = (iso) => { const { y, m, d } = parseISO(iso); return `${d}/${m}/${y}`; };
 const TREE = { asOf: null, focus: null, animate: false, els: null, svg: null, tips: [] };
@@ -845,7 +901,7 @@ function paintTree() {
   els.stage.replaceChildren(svg);
   let si = 0; STAGES.forEach(([d], i) => { if (days >= d) si = i; });
   els.name.textContent = STAGES[si][1];
-  els.sub.textContent = `${fmtNum(days)} ngày · ${entriesAt.length} trang nhật ký` + (thirsty ? " · cây hơi khát nước" : "");
+  els.sub.textContent = `${fmtNum(days + (prefs.dayOne ? 1 : 0))} ngày · ${entriesAt.length} trang nhật ký` + (thirsty ? " · cây hơi khát nước" : "");
   els.ladder.replaceChildren(...STAGES.map(([, name], i) => h("div", { class: "step" + (i < si ? " done" : "") + (i === si ? " now" : "") }, h("i"), name)));
   els.when.textContent = scrub ? `Ngày ${fmtNum(days)} · ${longDate(dateAt)}` : "Kéo để xem cây lớn dần";
   els.back.style.visibility = scrub ? "visible" : "hidden";
@@ -981,20 +1037,91 @@ function openCoverSheet() {
 }
 
 /* Cài đặt */
+function choice(options, value, onChange, label) {
+  const wrap = h("div", { class: "seg", role: "group", "aria-label": label || null });
+  for (const [v, text] of options) {
+    wrap.append(h("button", { "aria-pressed": String(value === v), onclick: () => {
+      value = v; wrap.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-pressed", String(options[i][0] === v))); onChange(v);
+    } }, text));
+  }
+  return wrap;
+}
+function toggle(on, onChange, label) {
+  const b = h("button", { class: "switch", role: "switch", "aria-checked": String(on), "aria-label": label, onclick: () => {
+    on = !on; b.setAttribute("aria-checked", String(on)); onChange(on);
+  } }, h("i"));
+  return b;
+}
+function row(label, control, sub) {
+  return h("div", { class: "row" }, h("div", { class: "row-label" }, h("span", {}, label), sub ? h("small", {}, sub) : null), control);
+}
+function exportDiary() {
+  const list = state.entries.slice().sort((a, b) => a.entry_date.localeCompare(b.entry_date) || a.created_at.localeCompare(b.created_at));
+  if (!list.length) { toast("Nhật ký chưa có trang nào"); return; }
+  const lines = [`Nhật ký của anh và em · xuất ngày ${dmy(todayISO())}`, `Bên nhau từ ${dmy(CONFIG.START_DATE)}`, ""];
+  for (const e of list) {
+    lines.push(`${longDate(e.entry_date)} — ${NAME[e.author] || ""}`);
+    if (e.body) lines.push(e.body);
+    if (e.photo_path) lines.push(`[Ảnh] ${store.photoUrl(e.photo_path).startsWith("data:") ? "(lưu trong máy)" : store.photoUrl(e.photo_path)}`);
+    lines.push("");
+  }
+  try {
+    const url = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" }));
+    const a = h("a", { href: url, download: `nhat-ky-anh-va-em-${todayISO()}.txt` });
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+    toast("Đã tải nhật ký về máy");
+  } catch { toast("Trình duyệt này không cho tải file"); }
+}
 function openSettings() {
+  const body = h("div", { class: "settings" });
+  sheet("Cài đặt", body);
+  fillSettings(body);
+}
+function fillSettings(body) {
+  const redraw = () => { renderAll(); fillSettings(body); };
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  sheet("Cài đặt", h("div", {},
+  const counts = { anh: 0, em: 0 }; state.entries.forEach((e) => { if (counts[e.author] != null) counts[e.author]++; });
+  const swatches = h("div", { class: "swatches", role: "radiogroup", "aria-label": "Màu chủ đạo" },
+    Object.entries(PALETTES).map(([k, p]) => h("button", { class: "swatch" + (prefs.accent === k ? " on" : ""), role: "radio", "aria-checked": String(prefs.accent === k), "aria-label": p.name,
+      style: `--sw:${p.tint};--sw2:${p.blL}`, onclick: () => { setPref("accent", k); redraw(); } }, h("i"), h("span", {}, p.name))));
+  const stats = [
+    ["Trang nhật ký", `${state.entries.length}`, `Anh ${counts.anh} · Em ${counts.em}`],
+    ["Lần tưới cây", `${state.waterings.length}`, waterInfo().streak ? `Chuỗi hiện tại ${waterInfo().streak} ngày` : null],
+    ["Lời nhắn đang treo", `${Math.min(6, state.notes.length)}`, null],
+    ["Ảnh chung đã dùng", `${Math.max(1, state.covers.length)}`, null],
+  ];
+  put(body,
+    h("div", { class: "section-label first" }, "Giao diện"),
     h("div", { class: "field" },
-      h("div", { class: "row" }, h("label", {}, "Máy này của"), segmented(state.me || "anh", (k) => { state.me = k; lsSet("anhvaem.me", k); renderAll(); })),
-      h("div", { class: "row" }, h("label", {}, "Ngày bắt đầu"), h("span", { style: "color:var(--ink-2)" }, CONFIG.START_DATE.split("-").reverse().join("/"))),
-      h("div", { class: "row" }, h("label", {}, "Dữ liệu"),
-        store.mode === "cloud" ? h("span", { class: "status" }, h("i"), "Đồng bộ hai máy")
-          : h("span", { class: "status local" }, h("i"), "Chỉ trên máy này"))),
-    store.mode === "local" ? h("p", { class: "note" }, "Đây là bản xem thử: nhật ký và ảnh chỉ lưu trong trình duyệt của máy này. Khi kết nối cơ sở dữ liệu, hai máy sẽ thấy giống nhau.") : null,
+      row("Chế độ", choice([["auto", "Tự động"], ["light", "Sáng"], ["dark", "Tối"]], prefs.theme, (v) => { setPref("theme", v); renderAll(); }, "Chế độ sáng tối")),
+      h("div", { class: "row col" }, h("div", { class: "row-label" }, h("span", {}, "Màu chủ đạo")), swatches),
+      row("Cỡ chữ", choice([["s", "Nhỏ"], ["m", "Vừa"], ["l", "Lớn"]], prefs.size, (v) => setPref("size", v), "Cỡ chữ")),
+      row("Hiệu ứng chuyển động", toggle(prefs.motion, (v) => setPref("motion", v), "Hiệu ứng chuyển động"), "Tắt nếu muốn web tĩnh, nhẹ hơn")),
+
+    h("div", { class: "section-label" }, "Trang chủ"),
+    h("div", { class: "field" },
+      row("Số ngày", choice([["total", "Tổng ngày"], ["ymd", "Năm · tháng"]], prefs.homeView, (v) => { setPref("homeView", v); state.detail = v === "ymd"; renderAll(); }, "Kiểu hiện số ngày")),
+      row("Ngày đầu tiên", choice([["0", "Ngày 0"], ["1", "Ngày 1"]], prefs.dayOne ? "1" : "0", (v) => { setPref("dayOne", v === "1"); renderAll(); }, "Cách đếm ngày đầu"),
+        prefs.dayOne ? "16/5/2025 tính là 1 ngày" : "16/5/2025 tính là 0 ngày"),
+      row("Che ảnh chung", toggle(prefs.hideCover, (v) => { setPref("hideCover", v); state.revealed = false; renderAll(); }, "Che ảnh chung"), "Làm mờ ảnh, chạm vào mới hiện"),
+      row("Mở web ở", choice([["home", "Hôm nay"], ["diary", "Nhật ký"], ["tree", "Cây"]], prefs.startTab, (v) => setPref("startTab", v), "Trang mở đầu"))),
+
+    h("div", { class: "section-label" }, "Máy này"),
+    h("div", { class: "field" },
+      row("Máy này của", segmented(state.me || "anh", (k) => { state.me = k; lsSet("anhvaem.me", k); redraw(); })),
+      row("Dữ liệu", store.mode === "cloud" ? h("span", { class: "status" }, h("i"), "Đồng bộ hai máy") : h("span", { class: "status local" }, h("i"), "Chỉ trên máy này"))),
+    store.mode === "local" ? h("p", { class: "note" }, "Đây là bản xem thử: nhật ký và ảnh chỉ lưu trong trình duyệt của máy này.") : null,
+
+    h("div", { class: "section-label" }, "Hai đứa đã có"),
+    h("div", { class: "stats" }, stats.map(([l, n, s]) => h("div", { class: "stat" }, h("b", {}, n), h("span", {}, l), s ? h("small", {}, s) : null))),
+    h("button", { class: "btn soft block", style: "margin-top:12px", onclick: exportDiary }, "Tải bản sao nhật ký về máy (.txt)"),
+
     h("div", { class: "section-label" }, "Mở như một ứng dụng"),
     h("div", { class: "card" }, h("p", { style: "margin:0;color:var(--ink-2);font-size:15px" },
-      isIOS ? "Trên iPhone: mở bằng Safari, bấm nút Chia sẻ rồi chọn “Thêm vào MH chính”. Web sẽ có biểu tượng riêng và mở toàn màn hình."
-            : "Trên Android: mở bằng Chrome, bấm dấu ⋮ rồi chọn “Thêm vào màn hình chính”. Trên iPhone: Safari → Chia sẻ → “Thêm vào MH chính”."))));
+      isIOS ? "Mở bằng Safari, bấm nút Chia sẻ rồi chọn “Thêm vào MH chính”. Web sẽ có biểu tượng riêng và mở toàn màn hình."
+            : "Trên Android: Chrome → dấu ⋮ → “Thêm vào màn hình chính”. Trên iPhone: Safari → Chia sẻ → “Thêm vào MH chính”.")),
+    h("p", { class: "note", style: "text-align:center;margin-top:18px" }, `Bên nhau từ ${dmy(CONFIG.START_DATE)} · Cài đặt giao diện chỉ áp dụng cho máy này`),
+  );
 }
 
 /* Chọn "máy này của ai" lần đầu */
@@ -1052,7 +1179,8 @@ async function refresh() {
 const debouncedRefresh = () => { clearTimeout(refreshing); refreshing = setTimeout(refresh, 300); };
 
 (async function start() {
-  renderAll(); show(tabFromHash());
+  renderAll();
+  if (!location.hash && prefs.startTab !== "home") go(prefs.startTab); else show(tabFromHash());
   if (!state.me) askWho();
   if (CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY) {
     try {
