@@ -9,7 +9,8 @@ Web đếm ngày yêu nhau. Thiết kế cho điện thoại, có nhật ký chu
 | `index.html` | Toàn bộ giao diện và code. Phần **CONFIG** ở đầu thẻ `<script>` là chỗ duy nhất cần sửa |
 | `assets/cover.jpg` | Ảnh mặc định, hiện khi chưa ai đổi ảnh |
 | `icons/`, `manifest.webmanifest` | Biểu tượng khi bấm "Thêm vào màn hình chính" |
-| `supabase-setup.sql` | Đoạn lệnh tạo các bảng (nhật ký, ảnh chung, lượt tưới cây, lời nhắn) và kho ảnh trên Supabase |
+| `supabase-setup.sql` | Đoạn lệnh tạo toàn bộ bảng và kho ảnh, dùng khi cài mới từ đầu |
+| `supabase-nang-cap.sql` | Chỉ thêm bảng `extras` của bản 2. Dùng khi web đã chạy sẵn, không đụng dữ liệu cũ |
 
 ## Đưa lên mạng (tóm tắt)
 
@@ -25,3 +26,16 @@ Nếu để trống `SUPABASE_URL`, web chạy ở chế độ xem thử: dữ l
 - Đổi ngày bắt đầu, sinh nhật hoặc dòng chữ dưới số ngày: sửa `START_DATE`, `BIRTHDAYS`, `SINCE_TEXT` trong `CONFIG`.
 - Đổi màu: sửa các biến `--tint`, `--accent`, `--bloom` ở đầu thẻ `<style>`. Có hai bộ màu, một cho giao diện sáng và một cho giao diện tối.
 - Cách đếm ngày: ngày 16/05/2025 tính là ngày 0, nên ngày 17/05/2025 là "1 ngày". Muốn tính ngày đầu là ngày 1 thì cộng thêm 1 vào `days` trong hàm `renderHome`.
+
+## Bản 2 có gì thêm
+
+- **Hôm nay**: câu hỏi mỗi ngày (trả lời xong mới thấy câu của người kia), tâm trạng, tưới cây nhanh, trang nhật ký ngày này tháng trước hoặc năm trước.
+- **Nhật ký**: tìm không cần gõ dấu, lọc, thích, trả lời, xem theo lịch.
+- **Cùng nhau**: nhìn lại theo tháng, album, tạo ảnh nền, chọn giúp ăn gì hoặc đi đâu, hộp thời gian, danh sách muốn làm.
+- **Cây**: bầu trời đổi theo giờ thật, mỗi việc đã làm cùng nhau thành một quả.
+
+Tất cả dữ liệu mới nằm trong một bảng `extras`, phân loại bằng cột `kind`. Nếu chưa chạy `supabase-nang-cap.sql`, web vẫn chạy như cũ và chỉ ẩn các phần cần bảng này.
+
+Thêm câu hỏi: thêm dòng vào cuối `QUESTIONS` trong `index.html`. Câu hỏi đã trả lời được lưu kèm câu trả lời nên không bị đổi.
+
+"Hộp thời gian" và "trả lời xong mới thấy" chỉ ẩn trên giao diện. Ai mở thẳng cơ sở dữ liệu vẫn đọc được.
