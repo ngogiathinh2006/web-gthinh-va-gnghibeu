@@ -8,7 +8,7 @@ document.head.append(h("style", { text: `
 .rm-x{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14)}.rm-x svg{width:16px;height:16px}
 .rm-st{display:flex;align-items:center;gap:8px;font-size:15px;color:rgba(255,255,255,.78);min-width:44px}
 .rm-mid{position:absolute;left:24px;right:24px;top:22%;text-align:center;pointer-events:none;transition:opacity .4s}.rm-mid h2{font-size:30px;letter-spacing:-.03em;line-height:1.15;margin:0 0 8px}.rm-mid p{margin:0;color:rgba(255,255,255,.72)}.rm-mid .n{font-size:84px;font-weight:700;letter-spacing:-.06em;line-height:1;font-variant-numeric:tabular-nums}
-.rm-ask{position:absolute;z-index:2;left:50%;transform:translateX(-50%);bottom:calc(var(--safe-b) + 34px);height:52px;padding:0 24px;border-radius:999px;background:#fff;color:#1d1d1f;font-weight:650;white-space:nowrap}
+.rm-ask{position:absolute;z-index:2;left:0;right:0;margin-inline:auto;width:max-content;bottom:calc(var(--safe-b) + 34px);height:52px;padding:0 24px;border-radius:999px;background:#fff;color:#1d1d1f;font-weight:650;white-space:nowrap}
 .rm-draw{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:8px;max-width:560px;margin:0 auto;padding:calc(var(--safe-t) + 68px) 14px calc(var(--safe-b) + 14px)}
 .rm-draw .pad{width:min(100%,calc(100dvh - 260px - var(--safe-t) - var(--safe-b)));margin:0 auto}.rm-draw .pens button{color:#fff}.rm-draw .pens .ink[aria-checked=true] i{box-shadow:0 0 0 3px #17131a,0 0 0 5px #fff}.rm-draw .btn{background:#fff;color:#1d1d1f}
 .room [hidden]{display:none!important}` }));

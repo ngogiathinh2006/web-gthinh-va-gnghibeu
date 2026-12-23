@@ -562,12 +562,11 @@ body:has(.toast.show) .topbar{transform:translate(-50%,-70px)}
 .tf-t{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.tf-t span{color:var(--ink-2);font-size:15px;font-variant-numeric:tabular-nums}
 .tf-foot .tree-pop{margin:0 0 10px;background:var(--surface);box-shadow:0 8px 30px rgba(0,0,0,.12);max-height:44dvh;overflow:auto}
 .lite .tf-bar{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--bg)}
-/* Số ngày kiểu công tơ */
-.dg{position:relative;display:inline-block;height:1em;clip-path:inset(0 -.14em)}
-.dg::before{content:"0";visibility:hidden}
-.dg i{position:absolute;left:0;top:0;font-style:normal;white-space:pre;line-height:1;transform:translateY(calc(var(--d)*-10%));transition:transform .7s cubic-bezier(.2,.85,.2,1)}
-.roll .dg i{animation:roll 1.25s cubic-bezier(.16,.84,.2,1) both}
-@keyframes roll{from{transform:translateY(0)}}
+/* Số ngày kiểu công tơ: chữ số thật nằm yên đúng chỗ, chỉ lúc mới mở web mới có hàng số lăn qua phía trên nó */
+.dg{display:inline-block;clip-path:inset(0 -.14em)}
+.dg>span{position:relative;display:inline-block;padding-right:.1em;margin-right:-.1em;animation:roll 1.25s cubic-bezier(.16,.84,.2,1) both}
+.dg i{position:absolute;left:0;bottom:100%;font-style:normal;white-space:pre}
+@keyframes roll{from{transform:translateY(calc(var(--n)*100%))}}
 .since .go{display:flex;align-items:center;justify-content:center;gap:3px;min-height:36px;margin-top:4px;font-weight:600;color:var(--ink)}.since .go svg{width:14px;height:14px;color:var(--ink-3)}
 /* Ánh màu lấy từ ảnh chung, lan nhẹ sau số ngày */
 #view-home{position:relative;isolation:isolate}
@@ -586,6 +585,10 @@ body:has(.toast.show) .topbar{transform:translate(-50%,-70px)}
 .sheet{overscroll-behavior:contain;will-change:transform}
 .tab-ind{will-change:transform}
 .tab{white-space:nowrap}
+/* Canh giữa bằng lề, không bằng transform: Safari tính sai phần trăm trong transform khi đổi cỡ chữ */
+.toast{left:0;right:0;margin-inline:auto;transform:translateY(-20px)}.toast.show{transform:none}
+.topbar{left:0;right:0;margin-inline:auto;width:max-content;transform:translateY(-70px)}.topbar.show{transform:none}body:has(.toast.show) .topbar{transform:translateY(-70px)}
+.tab-ind{transition:none}
 input[type=time]{border:0;background:var(--surface-2);border-radius:10px;padding:6px 10px;font-size:16px;min-height:36px}
 .shot:not([src]){color:transparent}.tree-full:focus,.tree-full:focus-visible{outline:none}
 @media (max-width:359px){.tabbar .tab{font-size:10.5px}}
@@ -1227,10 +1230,12 @@ function openQuestion() {
 }
 
 /* ============ Trang: Hôm nay ============ */
-/* Số ngày kiểu công tơ: mỗi chữ số là một cột 0..9, lần đầu mở web thì lăn tới đúng số */
+/* Số ngày kiểu công tơ: lần đầu mở web thì các số lăn tới đúng ngày, lăn xong chỉ còn chữ bình thường */
 function digits(n) {
-  const roll = !state.counted && !reduceMotion(); state.counted = true;
-  return h("span", { class: "num" + (roll ? " roll" : ""), "data-n": n }, [...fmtNum(n)].map((c, i) => (/\d/.test(c) ? h("span", { class: "dg" }, h("i", { style: `--d:${c};animation-delay:${i * 90}ms` }, "0\n1\n2\n3\n4\n5\n6\n7\n8\n9")) : c)));
+  const text = fmtNum(n), roll = !state.counted && !reduceMotion(); state.counted = true;
+  const el = h("span", { class: "num", "data-n": n }, !roll ? text : [...text].map((c, i) => (/\d/.test(c) ? h("span", { class: "dg" }, h("span", { style: `--n:${c};animation-delay:${i * 90}ms` }, h("i", {}, [...Array(+c).keys()].join("\n")), c)) : c)));
+  if (roll) setTimeout(() => put(el, text), 1300 + text.length * 90);
+  return el;
 }
 function renderHome() {
   const root = $("#view-home"), me = meKey();
@@ -1494,7 +1499,7 @@ function openGallery(items, start = 0) {
   const el = h("div", { class: "gal", role: "dialog", "aria-modal": "true", "aria-label": "Xem ảnh" }, veil, h("button", { class: "gal-x", "aria-label": "Đóng", onclick: () => close() }, icon("close")), track);
   const key = (e) => { if (e.key === "Escape") { e.stopImmediatePropagation(); close(); } else if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); track.scrollBy({ left: (e.key === "ArrowRight" ? 1 : -1) * track.clientWidth, behavior: reduceMotion() ? "auto" : "smooth" }); } };
   const now = () => Math.max(0, Math.min(figs.length - 1, Math.round(track.scrollLeft / (track.clientWidth || 1))));
-  function pop(ev) { if (reduceMotion()) return; const p = h("div", { class: "heart-pop", style: `left:${ev.clientX}px;top:${ev.clientY}px` }, icon("home")); el.append(p); setTimeout(() => p.remove(), 800); }
+  function pop(ev) { if (reduceMotion()) return; const r = el.getBoundingClientRect(), p = h("div", { class: "heart-pop", style: `left:${(ev.clientX - r.left) / r.width * 100}%;top:${(ev.clientY - r.top) / r.height * 100}%` }, icon("home")); el.append(p); setTimeout(() => p.remove(), 800); }
   /* Ảnh phóng ra từ ô nhỏ và thu về lại đúng ô đó */
   function zoom(closing, drag = "none") {
     const im = figs[start].querySelector("img"); if (reduceMotion() || !from?.isConnected || !im.animate) return null;
@@ -2740,6 +2745,14 @@ if (!cssScroll) addEventListener("scroll", () => { if (!scrollTick && state.tab 
 }); }, { passive: true });
 const topbarIO = new IntersectionObserver(([e]) => { $("#topbar").classList.toggle("show", state.tab === "home" && !e.isIntersecting && e.boundingClientRect.bottom < 60 && e.boundingClientRect.height > 0); }, { rootMargin: "-40px 0px 0px 0px" });
 function watchCounter() { const c = $("#view-home .counter"); if (c === counterSeen) return; if (counterSeen) topbarIO.unobserve(counterSeen); counterSeen = c; topbarIO.observe(c); }
+/* Nền sáng dưới tab đang mở: vị trí nghỉ tính theo phần trăm thanh dưới, chỉ lúc đổi tab mới trượt */
+let indAt = null;
+function placeInd(slide) {
+  const cur = $(`.tab[data-tab="${state.tab}"]`), nav = cur.parentElement, w = nav.clientWidth, ind = $(".tab-ind"); if (!w) return;
+  const at = cur.offsetLeft / w, was = indAt; indAt = at; ind.style.left = `${at * 100}%`; ind.style.width = `${cur.offsetWidth / w * 100}%`;
+  if (slide === true && was != null && !reduceMotion() && ind.animate) ind.animate([{ transform: `translateX(${(was - at) * w}px)` }, { transform: "none" }], { duration: 380, easing: "cubic-bezier(.3,1.25,.4,1)" });
+}
+new ResizeObserver(() => placeInd()).observe($(".tabbar nav"));
 const scrolls = {};
 function go(tab) {
   if (tab === state.tab && drawn[tab]) { window.scrollTo({ top: 0, behavior: reduceMotion() ? "auto" : "smooth" }); return; }
@@ -2753,7 +2766,7 @@ function show(tab) {
     if (k === tab) { v.style.setProperty("--from", moved ? (keys.indexOf(tab) > keys.indexOf(before) ? "18px" : "-18px") : "0px"); b.setAttribute("aria-current", "page"); } else b.removeAttribute("aria-current");
     v.classList.toggle("active", k === tab);
   }
-  const cur = $(`.tab[data-tab="${tab}"]`), ind = $(".tab-ind"); ind.style.width = `${cur.offsetWidth}px`; ind.style.transform = `translateX(${cur.offsetLeft - 6}px)`;
+  placeInd(moved);
   if (tab === "tree") { TREE.animate = moved || !TREE.shown; TREE.shown = true; drawn.tree = 0; }
   drawView(tab);
   if (tab !== "home") $("#topbar").classList.remove("show");
