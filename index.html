@@ -65,7 +65,7 @@ img{display:block;max-width:100%}
 
 /* ============ Khung ============ */
 main{max-width:520px;margin:0 auto;padding:calc(var(--safe-t) + 12px) 20px calc(110px + var(--safe-b))}
-.view{display:none;animation:slide .32s cubic-bezier(.2,.8,.2,1) both}
+.view{display:none;animation:slide .32s cubic-bezier(.2,.8,.2,1) backwards}
 .view.active{display:block}
 @keyframes slide{from{opacity:0;transform:translateX(var(--from,0))}}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -542,6 +542,26 @@ button.bx{transition:transform .18s ease}button.bx:active{transform:scale(.98)}
 body:has(.toast.show) .topbar{transform:translate(-50%,-70px)}
 
 /* ============ Bản 4 ============ */
+/* Lời nhắn thoại */
+.row-tile{min-height:0}.row-tile .t{padding-top:10px}.k-more{margin:-10px -8px -10px auto;min-height:40px;padding:0 8px;font-weight:600;color:var(--ink)}
+.vc{display:flex;align-items:center;gap:12px;margin-top:12px;--p:0}
+.vp{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg)}
+.vp i{width:0;height:0;border:8px solid transparent;border-left:13px solid currentColor;border-right:0;margin-left:4px}
+.playing .vp i{width:14px;height:15px;border:solid currentColor;border-width:0 4.5px;margin:0}.wait .vp i{width:18px;height:18px;margin:0;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+.wv{flex:1;min-width:0;display:flex;align-items:center;gap:2px;height:36px}.wv i{flex:1;height:var(--h);min-height:3px;border-radius:2px;background:color-mix(in srgb,var(--ink) 20%,transparent);background:color-mix(in srgb,var(--bloom) calc(clamp(0,(var(--p) - var(--i))*200,1)*100%),color-mix(in srgb,var(--ink) 20%,transparent))}
+.vc small{flex:none;min-width:34px;text-align:right;font-size:14px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.live-in{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.live .live-go{padding:0 16px 0 12px;font-weight:600}.live-go svg{width:22px;height:22px;color:var(--accent)}
+/* Cây 3D */
+.tree-cv{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab;outline-offset:-4px}.tree-cv:active{cursor:grabbing}
+.tree-stage:has(.tree-cv),.tree-stage:empty{aspect-ratio:1/1.1}
+.stage-btn{position:absolute;right:10px;top:10px}
+.tree-full{position:fixed;inset:0;z-index:50;animation:fade .3s ease}.tree-full .tree-cv{position:absolute;inset:0;touch-action:none}
+.tf-x{position:absolute;right:14px;top:calc(var(--safe-t) + 12px)}.tf-x svg{width:16px;height:16px}
+.tf-foot{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;padding:0 14px calc(14px + var(--safe-b));pointer-events:none}.tf-foot>*{pointer-events:auto}
+.tf-bar{padding:12px 18px 8px;border-radius:24px;background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border:1px solid var(--hair)}.tf-bar .range{margin:4px 0 0}
+.tf-t{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.tf-t span{color:var(--ink-2);font-size:15px;font-variant-numeric:tabular-nums}
+.tf-foot .tree-pop{margin:0 0 10px;background:var(--surface);box-shadow:0 8px 30px rgba(0,0,0,.12);max-height:44dvh;overflow:auto}
+.lite .tf-bar{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--bg)}
 /* Số ngày kiểu công tơ */
 .dg{position:relative;display:inline-block;height:1em;clip-path:inset(0 -.14em)}
 .dg::before{content:"0";visibility:hidden}
@@ -755,6 +775,11 @@ const ICONS = {
   calendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.500" width="16" height="14.500" rx="3"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4"/></svg>',
   undo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.500 5 4.500 9l4 4"/><path d="M4.500 9h9a5.500 5.500 0 0 1 0 11H9"/></svg>',
   pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.500-5.700-6.500-11a6.500 6.500 0 0 1 13 0c0 5.300-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.300"/></svg>',
+  full: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5h5v5M19 5l-6 6M10 19H5v-5M5 19l6-6"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 7V5h4v2M7 7l.8 12h8.4L17 7"/></svg>',
+  mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3.500" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></svg>',
+  road: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><circle cx="12" cy="7" r="2.200" fill="var(--surface)"/><circle cx="12" cy="16" r="2.200" fill="var(--surface)"/><path d="M16.500 7H20M4 16h3.500"/></svg>',
+  touch: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.500" cy="12" r="2.200"/><circle cx="15.500" cy="12" r="2.200"/><path d="M5 6.800a8 8 0 0 0 0 10.400M19 6.800a8 8 0 0 1 0 10.400"/></svg>',
   plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
 };
 const put = (root, ...kids) => root.replaceChildren(...kids.flat(Infinity).filter((k) => k != null && k !== false));
@@ -1003,7 +1028,7 @@ const PALETTES = {
   troi:  { name: "Trời",      tint: "#cce4ff", t2L: "#e6f1ff", bgL: "#f8fbff", s2L: "#edf4ff", accL: "#2c5fa8", accD: "#9cc6ff", blL: "#3d82e0", blD: "#7ab4ff" },
 };
 { const H = parseFloat(lsGet("anhvaem.tone")); PALETTES.anh = null; queueMicrotask(() => { PALETTES.anh ||= paletteFromHue(H >= 0 ? H : 6); if (prefs.accent === "anh") applyPrefs(); }); }
-const PREF_DEFAULTS = { theme: "auto", accent: "hong", size: "m", homeView: "total", dayOne: false, hideCover: false, motion: true, startTab: "home", tileQuestion: true, tileMood: true, tileWater: true, tileMoment: true, tileVoice: true, dailyCover: false };
+const PREF_DEFAULTS = { theme: "auto", accent: "hong", size: "m", homeView: "total", dayOne: false, hideCover: false, motion: true, startTab: "home", tileQuestion: true, tileMood: true, tileWater: true, tileMoment: true, tileVoice: true, dailyCover: false, tree3d: true };
 const prefs = (() => { try { return { ...PREF_DEFAULTS, ...(JSON.parse(lsGet("anhvaem.prefs")) || {}) }; } catch { return { ...PREF_DEFAULTS }; } })();
 const darkMQ = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
 const isDark = () => prefs.theme === "dark" || (prefs.theme === "auto" && !!darkMQ?.matches);
@@ -1055,6 +1080,7 @@ function idx() {
     else if (r.kind === "mood" || r.kind === "answer") { const k = r.kind + r.author + r.day; if (!x.daily.has(k)) x.daily.set(k, r); }
     else if (r.kind === "like" || r.kind === "reply") push(x[r.kind], r.data.entry, r);
   }
+  for (const r of x.list.heart || []) push(x.like, r.data.on, r);
   for (const k in x.list) x.list[k].sort(ORDER.extras);
   for (const e of state.entries) push(x.day, e.entry_date, e);
   return (IDX = x);
@@ -1244,7 +1270,7 @@ function renderHome() {
     const m = itemsOf("moment")[0], d = itemsOf("drawing")[0];
     tiles.push(m ? h("button", { class: "bx pic sq", "data-id": m.id, onclick: () => openGallery(itemsOf("moment").map(momentItem)) }, h("img", { src: thumb(store.photoUrl(m.data.photo)), alt: "", loading: "lazy", decoding: "async" }), h("span", { class: "k" }, "Khoảnh khắc"), h("span", { class: "t", style: "font-size:17px" }, m.body || `${NAME[m.author]} gửi`), h("span", { class: "s" }, `${NAME[m.author]}, ${shortDate(m.day)}`))
       : h("button", { class: "bx sq", onclick: newMoment }, h("span", { class: "k" }, icon("camera"), "Khoảnh khắc"), h("span", { class: "t" }, "Gửi một tấm ảnh"), h("span", { class: "s" }, `Hiện ngay trên máy của ${other(me)}`)));
-    tiles.push(d ? kept(root, `draw:${d.id}`, () => h("button", { class: "bx sq draw", "aria-label": `${NAME[d.author]} vẽ ${shortDate(d.day)}`, onclick: () => openDrawing(d) }, drawingThumb(d, 400), h("span", { class: "k" }, `${NAME[d.author]} vẽ`)))
+    tiles.push(d ? kept(root, `draw:${d.id}`, () => h("button", { class: "bx sq draw", "aria-label": `${drawnBy(d)} ${shortDate(d.day)}`, onclick: () => openDrawing(d) }, drawingThumb(d, 400), h("span", { class: "k" }, drawnBy(d))))
       : h("button", { class: "bx sq", onclick: newDrawing }, h("span", { class: "k" }, icon("pen"), "Vẽ"), h("span", { class: "t" }, `Vẽ gì đó cho ${other(me)}`), h("span", { class: "s" }, "Xem lại được từng nét")));
   }
   if (has2() && prefs.tileVoice) tiles.push(voiceTile());
@@ -1616,6 +1642,8 @@ function renderTogether() {
         h("span", { class: "s" }, [`${m.entries.length} trang nhật ký`, m.photos.length ? `${m.photos.length} ảnh` : null, m.moods.length ? `${m.moodDays} ngày có tâm trạng` : null].filter(Boolean).join(", "))),
       wrap ? h("button", { class: "btn soft wide", style: "grid-column:1/-1", onclick: openRecapList }, "Xem từng tháng") : null,
       has2() ? kept(root, `map:${!!VN}:${itemsOf("place").map((x) => x.data.code).sort()}`, () => h("button", { class: "bx wide map-tile", onclick: () => openMap() }, VN ? vnMap() : null, h("span", { class: "k" }, icon("pin"), "Bản đồ"), h("span", { class: "t", style: "font-size:24px" }, provincesDone() ? `${provincesDone()} tỉnh thành đã đến` : "Nơi hai đứa đã đến"), h("span", { class: "s" }, "Tô dần Việt Nam cùng nhau"))) : null,
+      h("button", { class: "bx wide", onclick: openJourney }, h("span", { class: "k" }, icon("road"), "Hành trình"), h("span", { class: "t", style: "font-size:24px" }, `${fmtNum(daysBetween(CONFIG.START_DATE, t))} ngày, xem lại từ đầu`), h("span", { class: "s" }, "Ảnh, nhật ký, nét vẽ và nơi đã đi, xếp theo ngày")),
+      store.mode === "cloud" ? h("button", { class: "bx wide", onclick: () => openRoom("cham") }, h("span", { class: "k" }, icon("touch"), "Cùng lúc"), h("span", { class: "t", style: "font-size:24px" }, "Chạm nhau và vẽ chung"), h("span", { class: "s", id: "room-st" }, "Dùng được khi cả hai cùng mở web")) : null,
       has2() ? h("button", { class: "bx wide", onclick: openVersus }, h("span", { class: "k" }, icon("smile"), "Trò chơi"), h("span", { class: "t", style: "font-size:24px" }, "Hiểu nhau cỡ nào?"),
         h("span", { class: "s" }, v.r >= ROUNDS ? "Đã chơi hết các vòng" : v.mine ? `Vòng ${v.r + 1}: chờ ${other(meKey())} chơi` : v.theirs ? `Vòng ${v.r + 1}: ${other(meKey())} chơi xong rồi, tới lượt bạn` : `Vòng ${v.r + 1}: chọn cho mình, đoán cho ${other(meKey())}`)) : null,
       h("button", { class: "bx pic", onclick: openAlbum }, h("img", { src: thumb(items[0].src), alt: "", loading: "lazy", decoding: "async" }), h("span", { class: "k" }, "Album"), h("span", { class: "t" }, `${items.length} tấm ảnh`)),
@@ -1627,6 +1655,7 @@ function renderTogether() {
       h("div", { class: "card", style: "padding-block:4px", "data-nest": "todo" }, todo.length ? todo.map(planRow) : h("p", { style: "color:var(--ink-2);margin:14px 0" }, done.length ? "Đã làm hết rồi. Thêm việc mới nhé." : "Chưa có gì. Thêm một việc hai đứa muốn làm.")),
       done.length ? [h("div", { class: "section-label" }, `Đã làm được ${done.length}`), h("div", { class: "card", style: "padding-block:4px", "data-nest": "done" }, done.map(planRow))] : null,
     ] : null);
+  drawLive();
 }
 
 /* ============ Nhìn lại (dạng story) ============ */
@@ -1711,6 +1740,8 @@ async function drawShot(style) {
     x.drawImage(im, (W - w) / 2, (H - hh) / 2, w, hh);
     const g = x.createLinearGradient(0, H * .4, 0, H); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(.42, "rgba(0,0,0,.6)"); g.addColorStop(1, "rgba(0,0,0,.85)"); x.fillStyle = g; x.fillRect(0, 0, W, H);
     ink = "#fff"; y = 1500;
+  } else if (style === "tree" && (await treePicture(x, W, H))) {
+    if (skyNow() === "night" || skyNow() === "dusk") ink = "#fff"; y = 1610;
   } else if (style === "tree") {
     x.fillStyle = P.bgL; x.fillRect(0, 0, W, H);
     const { svg } = buildTree(daysBetween(CONFIG.START_DATE, t), state.entries, [], { fruits: ofKind("plan").filter((p) => p.data.done) });
@@ -1721,6 +1752,11 @@ async function drawShot(style) {
   }
   text("anh và em", y - 230, 52, 600, ink); text(fmtNum(days), y, 250, 700, ink, -14); text("ngày bên nhau", y + 90, 50, 500, ink); text(`từ ${dmy(CONFIG.START_DATE)}`, y + 160, 36, 400, ink);
   return new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error("Không tạo được ảnh"))), "image/jpeg", .93));
+}
+async function treePicture(x, W, H) {
+  if (flatTree()) return false;
+  try { await part("cay3d"); const s = treeShot({ ...treeConfig(daysBetween(CONFIG.START_DATE, todayISO()), entriesUntil(todayISO()), [], ofKind("plan").filter((p) => p.data.done), false), dark: false }, W, H); if (!s) return false; x.drawImage(s.canvas, 0, 0); s.free(); return true; }
+  catch (e) { console.warn(e); return false; }
 }
 function openShareSheet() {
   let blob = null, url = "", turn = 0;
@@ -1834,18 +1870,19 @@ function newDrawing() {
 }
 function openDrawing(d) {
   const cv = canvasEl("pad", 1000);
-  sheet(`${NAME[d.author]} vẽ, ${shortDate(d.day)}`, h("div", { class: "actions" }, cv,
+  sheet(`${drawnBy(d)}, ${shortDate(d.day)}`, h("div", { class: "actions" }, cv, h("div", { style: "display:flex;justify-content:center" }, heartBtn(d.id)),
     h("button", { class: "btn primary block", style: "margin-top:6px", onclick: newDrawing }, icon("pen"), d.author === meKey() ? "Vẽ bức khác" : "Vẽ trả lời"),
     h("button", { class: "btn soft block", onclick: () => replay(cv, d.data.strokes) }, "Xem lại từng nét"),
     h("button", { class: "btn soft block", onclick: openDrawings }, "Tất cả bức vẽ"),
-    d.author === meKey() ? h("button", { class: "btn danger block", onclick: async () => { if (await askConfirm("Xoá bức vẽ này?", "Bức vẽ sẽ mất trên máy của cả hai.", "Xoá")) mutate(() => store.deleteExtra(d.id), "Đã xoá"); } }, "Xoá") : null));
+    d.author === meKey() ? h("button", { class: "btn danger block", onclick: async () => { if (await askConfirm("Xoá bức vẽ này?", "Bức vẽ sẽ mất trên máy của cả hai.", "Xoá")) mutate(async () => { await store.deleteExtra(d.id); dropHearts(d.id); }, "Đã xoá"); } }, "Xoá") : null));
   setTimeout(() => replay(cv, d.data.strokes), reduceMotion() ? 0 : 320);
 }
+const drawnBy = (d) => (d.data.both ? "Cả hai vẽ" : `${NAME[d.author]} vẽ`);
 const drawingThumb = (d, size = 300) => { const cv = canvasEl("", size); paintStrokes(cv, d.data.strokes); return cv; };
 function openDrawings() {
   const list = itemsOf("drawing"); if (!list.length) return newDrawing();
   sheet("Những bức vẽ", h("div", {}, h("button", { class: "btn primary block", onclick: newDrawing }, icon("pen"), "Vẽ bức mới"),
-    h("div", { class: "dgrid", style: "margin-top:16px" }, list.slice(0, 90).map((d) => h("button", { "aria-label": `${NAME[d.author]} vẽ ${shortDate(d.day)}`, onclick: () => openDrawing(d) }, drawingThumb(d))))));
+    h("div", { class: "dgrid", style: "margin-top:16px" }, list.slice(0, 90).map((d) => h("button", { "aria-label": `${drawnBy(d)} ${shortDate(d.day)}`, onclick: () => openDrawing(d) }, drawingThumb(d))))));
 }
 
 /* ---- Hiểu nhau cỡ nào: chọn cho mình, đoán cho người kia ---- */
@@ -2003,6 +2040,8 @@ function newsList() {
     else if (L === "drawing") add(x.created_at, "pen", "Vẽ cho bạn một bức", () => openDrawing(x));
     else if (L === "versus") add(x.created_at, "dice", `Chơi xong vòng ${x.data.round + 1}`, openVersus);
     else if (L === "place") add(x.created_at, "pin", "Đánh dấu một nơi trên bản đồ", () => openMap());
+    else if (L === "voice") add(x.created_at, "mic", "Gửi một lời nhắn thoại", openVoices);
+    else if (L === "heart") { const on = state.extras.find((y) => y.id === x.data.on); if (on) add(x.created_at, "home", { moment: "Thả tim một khoảnh khắc", drawing: "Thả tim một bức vẽ", voice: "Thả tim lời nhắn thoại" }[on.data.list] || "Thả tim", () => (on.data.list === "moment" ? openGallery([momentItem(on)]) : on.data.list === "drawing" ? openDrawing(on) : openVoices())); }
   }
   return out.sort((a, b) => b.at.localeCompare(a.at));
 }
@@ -2020,7 +2059,9 @@ let live = null;
 function drawLive() {
   const box = $("#live"); if (!box) return;
   const o = other(meKey());
-  put(box, state.online?.has(o) ? h("button", { onclick: () => { live?.send("nudge"); toast(`Đã gõ nhẹ ${o}`); } }, h("i"), `${NAME[o]} đang mở web`, h("em", {}, "Gõ nhẹ")) : null);
+  const on = state.online?.has(o);
+  if (box.dataset.on !== String(!!on + o)) { box.dataset.on = String(!!on + o); put(box, on ? h("div", { class: "live-in" }, h("button", { onclick: () => { live?.send("nudge"); toast(`Đã gõ nhẹ ${o}`); } }, h("i"), `${NAME[o]} đang mở web`, h("em", {}, "Gõ nhẹ")), h("button", { class: "live-go", onclick: () => openRoom("cham") }, icon("touch"), "Chạm nhau")) : null); }
+  const st = $("#room-st"); if (st) st.textContent = on ? `${NAME[o]} đang mở web, vào ngay được` : "Dùng được khi cả hai cùng mở web";
 }
 function onNudge(from) {
   if (from === meKey()) return;
@@ -2034,10 +2075,50 @@ async function startLive() {
   try { live = await store.live(me, (set) => { state.online = set; drawLive(); LIVE.online?.(set); }, (ev, m) => { if (m.from !== me) LIVE[ev]?.(m); }); } catch (e) { console.warn(e); }
 }
 
-const openJourney = () => {}, voiceTile = () => null, newVoice = () => {};
+/* ============ Bản 4: lời nhắn thoại, hành trình, cùng lúc ============ */
+/* ---- Lời nhắn thoại: phần nghe. Phần ghi âm và danh sách ở js/thoai.js ----
+   Âm thanh nằm trong data.a, chỉ tải khi bấm nghe. data.wave là 40 cột sóng để vẽ. */
+const newVoice = () => part("thoai").then(() => recordSheet()), openVoices = () => part("thoai").then(() => voiceList());
+const SOUND = { el: null, id: null, cache: new Map() };
+const clock = (s) => `${Math.floor(s / 60)}:${pad2(Math.round(s) % 60)}`;
+function stopVoice() { if (!SOUND.id) return; SOUND.id = null; SOUND.el.pause(); cancelAnimationFrame(SOUND.raf); paintVoice(); }
+function paintVoice() {
+  document.querySelectorAll(".vc").forEach((b) => {
+    const on = b.dataset.voice === SOUND.id, a = SOUND.el, p = on && a.duration > 0 ? a.currentTime / Math.min(a.duration, 1e4) : 0;
+    b.classList.toggle("playing", on && !a.paused); b.classList.toggle("wait", on && !!SOUND.wait); b.style.setProperty("--p", on ? p.toFixed(4) : 0);
+    b.querySelector(".vp").setAttribute("aria-label", on ? "Dừng" : "Nghe");
+  });
+}
+async function playVoice(v) {
+  if (SOUND.id === v.id) return stopVoice();
+  const a = (SOUND.el ||= new Audio());
+  stopVoice(); SOUND.id = v.id; SOUND.wait = true; paintVoice();
+  a.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="; a.play().catch(() => {}); // iPhone chỉ cho phát ngay trong lúc chạm
+  try {
+    if (!SOUND.cache.has(v.id)) SOUND.cache.set(v.id, await store.audio(v.id));
+    if (SOUND.id !== v.id) return;
+    a.src = SOUND.cache.get(v.id); a.onended = stopVoice; SOUND.wait = false; await a.play();
+    (function tick() { if (SOUND.id !== v.id) return; paintVoice(); SOUND.raf = requestAnimationFrame(tick); })();
+  } catch (e) { if (SOUND.id !== v.id) return; console.warn(e); SOUND.wait = false; stopVoice(); toast(e.offline ? e.message : "Máy này chưa phát được lời nhắn này"); }
+}
+const voiceBar = (v) => h("span", { class: "vc", "data-voice": v.id },
+  h("button", { class: "vp", "aria-label": "Nghe", onclick: (ev) => { ev.stopPropagation(); playVoice(v); } }, h("i")),
+  h("span", { class: "wv", "aria-hidden": "true" }, (v.data.wave || []).map((n, i) => h("i", { style: `--h:${Math.max(6, n)}%;--i:${i / 40}` }))), h("small", {}, clock(v.data.dur || 0)));
+function voiceTile() {
+  const v = itemsOf("voice")[0], o = other(meKey());
+  if (!v) return h("button", { class: "bx wide row-tile", onclick: newVoice }, h("span", { class: "k" }, icon("mic"), "Lời nhắn thoại"), h("span", { class: "t" }, `Nói một câu cho ${o} nghe`));
+  return h("div", { class: "bx wide row-tile", "data-id": v.id }, h("span", { class: "k" }, icon("mic"), `${NAME[v.author]} nói, ${shortDate(v.day)}`, h("button", { class: "k-more", onclick: openVoices }, "Tất cả")), voiceBar(v));
+}
+
+/* ---- Hành trình: kéo xem lại từ ngày đầu (js/hanh-trinh.js) ---- */
+const openJourney = () => part("hanh-trinh").then(() => journey());
+
+/* ---- Cùng lúc: chạm nhau, vẽ chung (js/cung-luc.js) ---- */
+const openRoom = (mode = "cham") => part("cung-luc").then(() => room(mode));
+LIVE.moi = (m) => { if (!document.querySelector(".room")) toast(m.mode === "ve" ? `${NAME[m.from]} rủ vẽ chung` : `${NAME[m.from]} rủ chạm màn hình`, { label: "Vào", run: () => openRoom(m.mode), stay: 20000 }); };
 /* ---- Nút dấu cộng ---- */
 function openCreate() {
-  const items = [["diary", "Viết nhật ký", () => openComposer()], ...(has2() ? [["camera", "Gửi khoảnh khắc", newMoment], ["pen", "Vẽ cho " + other(meKey()), newDrawing], ["smile", "Chọn tâm trạng", openMoodSheet], ["calendar", "Hẹn hoặc thêm việc", () => planSheet()], ["box", "Thư cho sau này", newCapsule]] : []), ...(has2() ? [] : [["tag", "Treo lời nhắn", openNoteSheet]])];
+  const items = [["diary", "Viết nhật ký", () => openComposer()], ...(has2() ? [["camera", "Gửi khoảnh khắc", newMoment], ["pen", "Vẽ cho " + other(meKey()), newDrawing], ["mic", "Ghi lời nhắn thoại", newVoice], ["smile", "Chọn tâm trạng", openMoodSheet], ["calendar", "Hẹn hoặc thêm việc", () => planSheet()]] : []), ["tag", "Treo lời nhắn lên cây", openNoteSheet], ...(has2() ? [["box", "Thư cho sau này", newCapsule], ["pin", "Đánh dấu nơi đã đến", () => openMap()]] : [])];
   sheet("Tạo mới", h("div", { class: "make" }, items.map(([ic, l, fn]) => h("button", { onclick: fn }, icon(ic), l))));
 }
 
@@ -2099,7 +2180,7 @@ const addDays = (iso, n) => new Date(utc(iso) + n * 864e5).toISOString().slice(0
 const reduceMotion = () => !prefs.motion || !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const dmy = (iso) => { const { y, m, d } = parseISO(iso); return `${d}/${m}/${y}`; };
-const TREE = { asOf: null, focus: null, animate: false, els: null, svg: null, tips: [] };
+const TREE = { gl: null, asOf: null, focus: null, animate: false, els: null, svg: null, tips: [] };
 
 /* Tưới cây: hôm nay ai đã tưới, chuỗi ngày cả hai cùng tưới, cây khát bao lâu */
 function waterInfo() {
@@ -2199,6 +2280,7 @@ function shakeTree() {
 }
 /* Mưa nhỏ khi tưới */
 function rainOnTree() {
+  if (TREE.gl) return TREE.gl.rain();
   const svg = TREE.svg; if (!svg || reduceMotion()) return;
   const tips = TREE.tips.length ? TREE.tips : [{ x: 180, y: 320 }];
   const xs = tips.map((t) => t.x), minX = Math.min(...xs) - 10, maxX = Math.max(...xs) + 10, minY = Math.min(...tips.map((t) => t.y));
@@ -2209,7 +2291,7 @@ function rainOnTree() {
   }
 }
 async function waterTree(btn) {
-  const me = state.me || "anh";
+  const me = meKey();
   btn.disabled = true;
   rainOnTree();
   try { await store.addWatering(me, todayISO()); }
@@ -2286,70 +2368,107 @@ function treePop() {
     } }, "Gỡ xuống"));
 }
 
+/* Cây 3D nằm trong js/cay3d.js. Máy không vẽ được 3D, hoặc tắt trong Cài đặt, thì dùng cây phẳng buildTree. */
+const flatTree = () => !prefs.tree3d || TREE.no3d;
+function treeConfig(days, entries, notes, fruits, thirsty) {
+  const P = PALETTES[prefs.accent] || PALETTES.hong, dark = isDark();
+  return { L: growthLevel(days), entries, notes, fruits, thirsty, sky: skyNow(), dark, tint: P.tint, bloom: dark ? P.blD : P.blL, focus: TREE.focus?.id || null, calm: reduceMotion(), lite: document.documentElement.classList.contains("lite") };
+}
+async function mountTree() {
+  if (TREE.gl || TREE.mounting) return; TREE.mounting = true;
+  try {
+    await part("cay3d");
+    const cv = h("canvas", { class: "tree-cv", role: "img", tabindex: "0", "aria-label": "Cây của anh và em, kéo ngang để xoay" });
+    TREE.els.stage.replaceChildren(cv, treeButton("Xem toàn màn hình", "full", openTreeFull));
+    TREE.gl = Cay3D(cv, { onPick: (it) => { TREE.focus = { type: it.type, id: it.id }; paintTree(); }, onTap: () => { if (TREE.focus) { TREE.focus = null; paintTree(); } TREE.gl.shake(); }, onMove: () => TREE.els.stage.classList.add("turned") });
+    if (!TREE.gl) throw new Error("Máy này không vẽ được 3D");
+    TREE.cv = cv; new ResizeObserver(() => TREE.gl.size()).observe(cv);
+    new IntersectionObserver(([e]) => { TREE.seen = e.isIntersecting; treePlay(); }).observe(cv);
+  } catch (e) { console.warn(e); TREE.gl = null; TREE.no3d = true; }
+  TREE.mounting = false; paintTree();
+}
+const treeButton = (label, ic, fn) => h("button", { class: "round stage-btn", "aria-label": label, onclick: fn }, icon(ic));
+const treePlay = () => { if (!TREE.gl) return; state.tab === "tree" && TREE.seen !== false ? TREE.gl.start() : TREE.gl.stop(); };
+/* Phóng cây ra toàn màn hình, kéo thanh bên dưới để xem cây lớn dần */
+function openTreeFull() {
+  const els = TREE.els, title = h("b"), sub = h("span"), slider = h("input", { type: "range", class: "range", min: 0, max: els.todayDays, step: 1, value: TREE.asOf ?? els.todayDays, "aria-label": "Xem cây theo thời gian", oninput: () => { els.slider.value = slider.value; els.slider.dispatchEvent(new Event("input")); } });
+  const home = els.stage, el = h("div", { class: "tree-full sky-" + skyNow(), role: "dialog", "aria-modal": "true", "aria-label": "Cây của mình" }, h("button", { class: "round tf-x", "aria-label": "Đóng", onclick: () => close() }, icon("close")),
+    h("div", { class: "tf-foot" }, els.pop, h("div", { class: "tf-bar" }, h("div", { class: "tf-t" }, title, sub), slider)));
+  const key = (e) => { if (e.key === "Escape") close(); };
+  function close() { document.removeEventListener("keydown", key); TREE.full = null; home.prepend(TREE.cv); els.popBox.append(els.pop); el.remove(); document.body.style.overflow = ""; slider.value = els.todayDays; TREE.gl.size(); }
+  document.addEventListener("keydown", key); document.body.style.overflow = "hidden"; el.prepend(TREE.cv); document.body.append(el); TREE.full = { title, sub, close }; TREE.gl.size(); paintTree(); TREE.cv.focus({ preventScroll: true });
+}
 function renderTree() {
-  const root = $("#view-tree");
-  const todayDays = Math.max(0, daysBetween(CONFIG.START_DATE, todayISO()));
+  const root = $("#view-tree"), todayDays = Math.max(0, daysBetween(CONFIG.START_DATE, todayISO()));
   if (TREE.asOf != null && TREE.asOf >= todayDays) TREE.asOf = null;
-  const me = state.me || "anh", wi = waterInfo();
-  const slider = h("input", { type: "range", class: "range", min: 0, max: todayDays, step: 1, value: TREE.asOf ?? todayDays, "aria-label": "Xem cây theo thời gian" });
-  const els = TREE.els = {
-    todayDays, slider,
-    stage: h("div", { class: "tree-stage" }), name: h("div", { class: "stage-name" }), sub: h("p", { class: "stage-sub" }),
-    pop: h("div"), ladder: h("div", { class: "ladder" }), when: h("span", { class: "when" }),
-    back: h("button", { class: "chip-btn", onclick: () => { TREE.asOf = null; slider.value = todayDays; paintTree(); } }, "Về hôm nay"),
-  };
-  slider.addEventListener("input", () => { TREE.asOf = +slider.value >= todayDays ? null : +slider.value; TREE.focus = null; paintTree(); });
-
-  const waterBtn = wi.today[me]
-    ? h("button", { class: "btn soft block", disabled: true }, `${NAME[me]} đã tưới hôm nay`)
-    : h("button", { class: "btn primary block", onclick: (ev) => waterTree(ev.currentTarget) }, icon("drop"), "Tưới cây");
-  put(root,
-    h("h1", { class: "large-title" }, "Cây của mình"),
-    h("p", { class: "subtitle" }, "Chạm vào cây, hoa, quả hay thẻ lời nhắn"),
-    h("div", { class: "card tree-card" }, els.stage, els.name, els.sub, els.pop,
-      h("div", { class: "legend" },
-        h("span", {}, h("i", { style: "background:var(--leaf)" }), "Lá: ngày yêu"),
-        h("span", {}, h("i", { style: "background:var(--bloom)" }), "Hoa: nhật ký"),
-        has2() ? h("span", {}, h("i", { style: "background:#c22f4e" }), "Quả: việc đã làm") : null,
-        h("span", {}, h("i", { style: "background:var(--surface);border:1px solid var(--tree);border-radius:2px" }), "Thẻ: lời nhắn")),
-      els.ladder),
-    h("div", { class: "card tool" },
-      h("div", { class: "tool-head" }, h("div", {}, h("div", { class: "card-title" }, "Tưới cây hôm nay"),
-        h("div", { class: "card-sub" }, wi.streak ? `Chuỗi cùng tưới: ${wi.streak} ngày liền` : "Cả hai cùng tưới mỗi ngày để bắt đầu chuỗi"))),
-      h("div", { class: "wchips" }, ["anh", "em"].map((k) => h("span", { class: "wchip" + (wi.today[k] ? " done" : "") }, h("i"), `${NAME[k]} ${wi.today[k] ? "đã tưới" : "chưa tưới"}`))),
-      waterBtn),
-    h("button", { class: "card tool link-card", onclick: openNoteSheet },
-      h("span", { class: "tool-icon" }, icon("tag")),
-      h("div", { style: "flex:1;min-width:0" }, h("div", { class: "card-title" }, "Treo một lời nhắn"),
-        h("div", { class: "card-sub" }, state.notes.length ? `${Math.min(6, state.notes.length)} lời nhắn đang treo trên cây` : "Một câu ngắn để người kia đọc khi mở cây")),
-      h("span", { class: "chev" }, icon("chev"))),
-    h("div", { class: "card tool" },
-      h("div", { class: "tool-head" }, h("div", {}, h("div", { class: "card-title" }, "Xem cây theo thời gian"), els.when), els.back),
-      slider,
-      h("div", { class: "range-ends" }, h("span", {}, dmy(CONFIG.START_DATE)), h("span", {}, "Hôm nay"))),
-  );
+  const me = meKey(), wi = waterInfo();
+  if (!TREE.els) { // khung chỉ dựng một lần, để đang kéo thanh thời gian không bị ngắt
+    const slider = h("input", { type: "range", class: "range", min: 0, max: todayDays, step: 1, value: TREE.asOf ?? todayDays, "aria-label": "Xem cây theo thời gian" });
+    let raf = 0; slider.addEventListener("input", () => { raf ||= requestAnimationFrame(() => { raf = 0; const now = TREE.els.todayDays; TREE.asOf = +slider.value >= now ? null : +slider.value; TREE.focus = null; paintTree(); }); });
+    TREE.els = {
+      slider, stage: h("div", { class: "tree-stage" }), name: h("div", { class: "stage-name" }), sub: h("p", { class: "stage-sub" }),
+      pop: h("div"), popBox: h("div"), ladder: h("div", { class: "ladder" }), when: h("span", { class: "when" }), water: h("div", { class: "card tool" }), notes: h("div", { class: "card-sub" }), legend: h("div", { class: "legend" }),
+      back: h("button", { class: "chip-btn", onclick: () => { TREE.asOf = null; slider.value = TREE.els.todayDays; paintTree(); } }, "Về hôm nay"), hint: h("p", { class: "subtitle" }),
+    };
+    const els = TREE.els; els.popBox.append(els.pop);
+    put(root,
+      h("h1", { class: "large-title" }, "Cây của mình"), els.hint,
+      h("div", { class: "card tree-card" }, els.stage, els.name, els.sub, els.popBox, els.legend, els.ladder),
+      els.water,
+      h("button", { class: "card tool link-card", onclick: openNoteSheet },
+        h("span", { class: "tool-icon" }, icon("tag")),
+        h("div", { style: "flex:1;min-width:0" }, h("div", { class: "card-title" }, "Treo một lời nhắn"), els.notes),
+        h("span", { class: "chev" }, icon("chev"))),
+      h("div", { class: "card tool" },
+        h("div", { class: "tool-head" }, h("div", {}, h("div", { class: "card-title" }, "Xem cây theo thời gian"), els.when), els.back),
+        slider,
+        h("div", { class: "range-ends" }, h("span", {}, dmy(CONFIG.START_DATE)), h("span", {}, "Hôm nay"))),
+    );
+  }
+  const els = TREE.els; els.todayDays = todayDays; els.slider.max = todayDays; if (TREE.asOf == null) els.slider.value = todayDays;
+  els.hint.textContent = flatTree() ? "Chạm vào cây, hoa, quả hay thẻ lời nhắn" : "Kéo để xoay, chạm vào hoa, quả hay thẻ lời nhắn";
+  els.notes.textContent = state.notes.length ? `${Math.min(6, state.notes.length)} lời nhắn đang treo trên cây` : "Một câu ngắn để người kia đọc khi mở cây";
+  swap(els.legend,
+    h("span", {}, h("i", { style: "background:var(--leaf)" }), "Lá: ngày yêu"),
+    h("span", {}, h("i", { style: "background:var(--bloom)" }), "Hoa: nhật ký"),
+    has2() ? h("span", {}, h("i", { style: "background:#c22f4e" }), "Quả: việc đã làm") : null,
+    h("span", {}, h("i", { style: "background:var(--surface);border:1px solid var(--tree);border-radius:2px" }), "Thẻ: lời nhắn"));
+  swap(els.water,
+    h("div", { class: "tool-head" }, h("div", {}, h("div", { class: "card-title" }, "Tưới cây hôm nay"),
+      h("div", { class: "card-sub" }, wi.streak ? `Chuỗi cùng tưới: ${wi.streak} ngày liền` : "Cả hai cùng tưới mỗi ngày để bắt đầu chuỗi"))),
+    h("div", { class: "wchips" }, ["anh", "em"].map((k) => h("span", { class: "wchip" + (wi.today[k] ? " done" : "") }, h("i"), `${NAME[k]} ${wi.today[k] ? "đã tưới" : "chưa tưới"}`))),
+    wi.today[me] ? h("button", { class: "btn soft block", disabled: true }, `${NAME[me]} đã tưới hôm nay`)
+      : h("button", { class: "btn primary block", onclick: (ev) => waterTree(ev.currentTarget) }, icon("drop"), "Tưới cây"));
+  if (flatTree() && TREE.gl) { TREE.gl.free(); TREE.gl = TREE.cv = null; }
   paintTree();
+}
+/* Nhật ký xếp từ cũ tới mới, tính tới ngày đang xem */
+function entriesUntil(day) {
+  const x = idx(), a = (x.asc ||= [...state.entries].reverse()); let lo = 0, hi = a.length;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (a[m].entry_date <= day) lo = m + 1; else hi = m; }
+  return a.slice(0, lo);
 }
 function paintTree() {
   const els = TREE.els; if (!els) return;
   const scrub = TREE.asOf != null && TREE.asOf < els.todayDays;
-  const days = scrub ? TREE.asOf : els.todayDays, dateAt = addDays(CONFIG.START_DATE, days);
-  const entriesAt = state.entries.filter((e) => e.entry_date <= dateAt)
-    .sort((a, b) => a.entry_date.localeCompare(b.entry_date) || a.created_at.localeCompare(b.created_at));
-  const thirsty = !scrub && waterInfo().thirst >= 3;
-  const { svg, tips } = buildTree(days, entriesAt, scrub ? [] : state.notes.slice(0, 6), { animate: TREE.animate && !scrub, thirsty, fruits: ofKind("plan").filter((p) => p.data.done && p.data.done <= dateAt) });
-  const sky = skyNow(); addSky(svg, sky); els.stage.className = "tree-stage sky-" + sky;
-  TREE.animate = false; TREE.svg = svg; TREE.tips = tips;
-  els.stage.replaceChildren(svg);
+  const days = scrub ? TREE.asOf : els.todayDays, dateAt = addDays(CONFIG.START_DATE, days), entriesAt = entriesUntil(dateAt);
+  const thirsty = !scrub && waterInfo().thirst >= 3, notes = scrub ? [] : state.notes.slice(0, 6), fruits = ofKind("plan").filter((p) => p.data.done && p.data.done <= dateAt), sky = skyNow();
+  els.stage.className = `tree-stage sky-${sky}` + (els.stage.classList.contains("turned") ? " turned" : "");
+  if (flatTree()) {
+    const { svg, tips } = buildTree(days, entriesAt, notes, { animate: TREE.animate && !scrub, thirsty, fruits });
+    addSky(svg, sky); TREE.svg = svg; TREE.tips = tips; els.stage.replaceChildren(svg);
+  } else if (TREE.gl) { TREE.gl.set({ ...treeConfig(days, entriesAt, notes, fruits, thirsty), grow: TREE.animate && !TREE.grown && !scrub }); TREE.grown = true; treePlay(); }
+  else mountTree();
+  if (flatTree() || TREE.gl) TREE.animate = false;
   let si = 0; STAGES.forEach(([d], i) => { if (days >= d) si = i; });
   els.name.textContent = STAGES[si][1];
   els.sub.textContent = `${fmtNum(days + (prefs.dayOne ? 1 : 0))} ngày · ${entriesAt.length} trang nhật ký` + (thirsty ? " · cây hơi khát nước" : "");
-  els.ladder.replaceChildren(...STAGES.map(([, name], i) => h("div", { class: "step" + (i < si ? " done" : "") + (i === si ? " now" : "") }, h("i"), name)));
+  swap(els.ladder, STAGES.map(([, name], i) => h("div", { class: "step" + (i < si ? " done" : "") + (i === si ? " now" : "") }, h("i"), name)));
   els.when.textContent = scrub ? `Ngày ${fmtNum(days)} · ${longDate(dateAt)}` : "Kéo để xem cây lớn dần";
   els.back.style.visibility = scrub ? "visible" : "hidden";
+  if (TREE.full) { TREE.full.title.textContent = STAGES[si][1]; TREE.full.sub.textContent = scrub ? `Ngày ${fmtNum(days)}, ${dmy(dateAt)}` : `${fmtNum(days + (prefs.dayOne ? 1 : 0))} ngày`; }
   const pop = treePop(); els.pop.replaceChildren(...(pop ? [pop] : []));
 }
-
 /* ============ Bảng trượt ============ */
 let openSheetEl = null, sheetBack = null;
 function sheet(title, content, { right = null, closable = true } = {}) {
@@ -2557,6 +2676,7 @@ function fillSettings(body) {
       row("Chế độ", choice([["auto", "Tự động"], ["light", "Sáng"], ["dark", "Tối"]], prefs.theme, (v) => { setPref("theme", v); renderAll(); }, "Chế độ sáng tối")),
       h("div", { class: "row col" }, h("div", { class: "row-label" }, h("span", {}, "Màu chủ đạo")), swatches),
       row("Cỡ chữ", choice([["s", "Nhỏ"], ["m", "Vừa"], ["l", "Lớn"]], prefs.size, (v) => setPref("size", v), "Cỡ chữ")),
+      row("Cây 3D", toggle(prefs.tree3d, (v) => { setPref("tree3d", v); TREE.no3d = false; drawn.tree = 0; renderAll(); }, "Cây 3D"), "Tắt thì dùng cây phẳng, nhẹ hơn"),
       row("Hiệu ứng chuyển động", toggle(prefs.motion, (v) => setPref("motion", v), "Hiệu ứng chuyển động"), "Tắt nếu muốn web tĩnh, nhẹ hơn")),
 
     h("div", { class: "section-label" }, "Trang chủ"),
@@ -2566,6 +2686,7 @@ function fillSettings(body) {
         prefs.dayOne ? "16/5/2025 tính là 1 ngày" : "16/5/2025 tính là 0 ngày"),
       row("Che ảnh chung", toggle(prefs.hideCover, (v) => { setPref("hideCover", v); state.revealed = false; renderAll(); }, "Che ảnh chung"), "Làm mờ ảnh, chạm vào mới hiện"),
       has2() ? [["tileQuestion", "Câu hỏi hôm nay"], ["tileMood", "Tâm trạng"]].map(([k, l]) => row(l, toggle(prefs[k], (v) => { setPref(k, v); renderAll(); }, l))) : null,
+      has2() ? row("Lời nhắn thoại", toggle(prefs.tileVoice, (v) => { setPref("tileVoice", v); renderAll(); }, "Lời nhắn thoại")) : null,
       has2() ? row("Khoảnh khắc và nét vẽ", toggle(prefs.tileMoment, (v) => { setPref("tileMoment", v); renderAll(); }, "Khoảnh khắc và nét vẽ")) : null,
       state.covers.length > 1 ? row("Mỗi ngày một ảnh", toggle(prefs.dailyCover, (v) => { setPref("dailyCover", v); renderAll(); }, "Mỗi ngày một ảnh"), "Ảnh chung tự đổi trong các ảnh đã dùng") : null,
       row("Tưới cây nhanh", toggle(prefs.tileWater, (v) => { setPref("tileWater", v); renderAll(); }, "Tưới cây nhanh")),
@@ -2632,6 +2753,7 @@ function show(tab) {
   if (tab === "tree") { TREE.animate = moved || !TREE.shown; TREE.shown = true; drawn.tree = 0; }
   drawView(tab);
   if (tab !== "home") $("#topbar").classList.remove("show");
+  treePlay();
   if (moved) window.scrollTo(0, scrolls[tab] || 0);
 }
 const tabFromHash = () => Object.keys(TABS).find((k) => TABS[k][1] === location.hash) || "home";

@@ -11,5 +11,11 @@
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Viết nhật ký", "url": "./?tao=nhat-ky", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"}] },
+    { "name": "Gửi khoảnh khắc", "url": "./?tao=khoanh-khac", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"}] },
+    { "name": "Vẽ cho nhau", "url": "./?tao=ve", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"}] },
+    { "name": "Gửi lời nhắn thoại", "url": "./?tao=thoai", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"}] }
   ]
 }

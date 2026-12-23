@@ -12,7 +12,7 @@ self.addEventListener("fetch", (e) => {
   if (u.pathname.includes("/storage/v1/object/public/")) return e.respondWith(photo(e, u));
   if (u.origin !== location.origin || !u.href.startsWith(self.registration.scope) || r.headers.has("range")) return;
   if (r.mode === "navigate") return e.respondWith(shell(e, new URL("./", self.registration.scope).href, true));
-  e.respondWith(shell(e, u.origin + u.pathname, false));
+  if (/\.(js|json|png|jpg|webmanifest)$/.test(u.pathname)) e.respondWith(shell(e, u.origin + u.pathname, false));
 });
 
 /* Trả bản có sẵn trước, hỏi bản mới sau */
