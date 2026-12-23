@@ -2536,7 +2536,7 @@ function segmented(value, onChange) {
 function openComposer(entry = null, preset = {}) {
   let author = entry?.author || state.me || "anh";
   let photo = null, removePhoto = false, saving = false;
-  const ta = h("textarea", { class: "input", placeholder: "Hôm nay của mình thế nào…", "aria-label": "Nội dung" });
+  const ta = h("textarea", { class: "input", placeholder: preset.date && preset.date < todayISO() ? "Hôm đó của mình thế nào…" : "Hôm nay của mình thế nào…", "aria-label": "Nội dung" });
   ta.value = preset.text || entry?.body || "";
   const date = h("input", { type: "date", value: preset.date || entry?.entry_date || todayISO(), max: todayISO(), "aria-label": "Ngày" });
   const previewBox = h("div");
