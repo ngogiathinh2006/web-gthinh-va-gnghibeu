@@ -16,20 +16,25 @@ self.addEventListener("fetch", (e) => {
 });
 
 /* Trả bản có sẵn trước, hỏi bản mới sau */
-async function shell(e, key, page) {
-  const c = await caches.open(SHELL), old = await c.match(key);
-  const fresh = fetch(key, { cache: "no-cache" }).then(async (res) => {
-    if (!res.ok) return res;
-    const changed = page && old && (await old.clone().text()) !== (await res.clone().text());
-    if (changed) await c.addAll(CORE.slice(1).map((f) => new Request(f, { cache: "no-cache" }))); // tải đủ các phần đi kèm rồi mới đổi trang
-    await c.put(key, res.clone());
-    if (changed) for (const w of await self.clients.matchAll()) w.postMessage("ban-moi");
-    return res;
-  });
-  if (!old) return fresh;
-  e.waitUntil(fresh.catch(() => {}));
-  return old.clone();
+let news = Promise.resolve(false); // lần hỏi gần nhất: trang có bản mới không
+async function renew(c, key, page) {
+  const res = await fetch(key, { cache: "no-cache" }); if (!res.ok) return [res, false];
+  const old = page && await c.match(key), changed = !!old && (await old.text()) !== (await res.clone().text());
+  if (changed) await c.addAll(CORE.slice(1).map((f) => new Request(f, { cache: "no-cache" }))); // tải đủ các phần đi kèm rồi mới đổi trang
+  await c.put(key, res.clone()); return [res, changed];
 }
+async function shell(e, key, page) {
+  const c = await caches.open(SHELL), old = await c.match(key), fresh = renew(c, key, page);
+  if (page) news = fresh.then((r) => r[1], () => false);
+  if (!old) return (await fresh)[0];
+  e.waitUntil(fresh.catch(() => {}));
+  return old;
+}
+/* Trang hỏi "có bản mới không" sau khi mở xong, hoặc khi mở lại sau một lúc lâu */
+self.addEventListener("message", (e) => {
+  if (e.data === "xem-lai") news = caches.open(SHELL).then((c) => renew(c, new URL("./", self.registration.scope).href, true)).then((r) => r[1], () => false);
+  if (e.data === "xem-lai" || e.data === "co-moi") e.waitUntil(news.then((yes) => { if (yes) e.source.postMessage("ban-moi"); }));
+});
 
 /* Ảnh không bao giờ đổi nội dung nên giữ luôn. Thêm ?w=480 thì trả ảnh đã thu nhỏ. */
 async function photo(e, u) {

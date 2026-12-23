@@ -585,6 +585,10 @@ body:has(.toast.show) .topbar{transform:translate(-50%,-70px)}
 .more-tail{height:1px}
 .sheet{overscroll-behavior:contain;will-change:transform}
 .tab-ind{will-change:transform}
+.tab{white-space:nowrap}
+input[type=time]{border:0;background:var(--surface-2);border-radius:10px;padding:6px 10px;font-size:16px;min-height:36px}
+.shot:not([src]){color:transparent}.tree-full:focus,.tree-full:focus-visible{outline:none}
+@media (max-width:359px){.tabbar .tab{font-size:10.5px}}
 /* Máy yếu: bỏ kính mờ, còn lại giữ nguyên */
 .lite .tabbar nav,.lite .topbar{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--bg)}
 .lite .round{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.88)}
@@ -2837,8 +2841,10 @@ async function connect() { // phần đồng bộ trực tiếp, nối sau khi t
   let lastDay = todayISO();
   setInterval(() => { const t = todayISO(); if (t !== lastDay) { lastDay = t; renderAll(); } }, 30000);
   if (cloud && "serviceWorker" in navigator && isSecureContext) whenIdle(() => {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
-    navigator.serviceWorker.addEventListener("message", (e) => { if (e.data === "ban-moi") toast("Web vừa có bản mới", { label: "Cập nhật", run: () => location.reload(), stay: 12000 }); });
+    const sw = navigator.serviceWorker; let away = 0;
+    sw.addEventListener("message", (e) => { if (e.data === "ban-moi") toast("Web vừa có bản mới", { label: "Cập nhật", run: () => location.reload(), stay: 12000 }); });
+    sw.register("sw.js").catch(() => {}); sw.startMessages?.(); sw.controller?.postMessage("co-moi");
+    document.addEventListener("visibilitychange", () => { if (document.hidden) away = Date.now(); else if (away && Date.now() - away > 18e5) sw.controller?.postMessage("xem-lai"); });
   });
 })();
 </script>
