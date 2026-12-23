@@ -39,3 +39,11 @@ Tất cả dữ liệu mới nằm trong một bảng `extras`, phân loại b�
 Thêm câu hỏi: thêm dòng vào cuối `QUESTIONS` trong `index.html`. Câu hỏi đã trả lời được lưu kèm câu trả lời nên không bị đổi.
 
 "Hộp thời gian" và "trả lời xong mới thấy" chỉ ẩn trên giao diện. Ai mở thẳng cơ sở dữ liệu vẫn đọc được.
+
+## Bản 3 có gì thêm
+
+- Nút dấu cộng ở giữa thanh dưới để tạo nhanh, kéo bảng xuống để đóng, màu lấy theo ảnh chung (Cài đặt, Màu chủ đạo, Theo ảnh).
+- Khoảnh khắc, vẽ cho nhau, "Mới từ em", lịch hẹn, trò "Hiểu nhau cỡ nào", bản đồ những nơi đã đến, nhìn lại cả năm.
+- Thấy người kia đang mở web và "gõ nhẹ" (dùng Supabase Realtime, không lưu gì).
+- Không cần chạy thêm SQL: các mục mới nằm trong bảng `extras`, kiểu `pick`, phân biệt bằng `data.list`.
+- `assets/vietnam.json`: hình bản đồ 63 tỉnh thành (trước tháng 7/2025) từ svg-maps.com, giấy phép CC BY 4.0.
