@@ -6,7 +6,13 @@ Web đếm ngày yêu nhau. Thiết kế cho điện thoại, có nhật ký chu
 
 | File | Dùng để |
 |---|---|
-| `index.html` | Toàn bộ giao diện và code. Phần **CONFIG** ở đầu thẻ `<script>` là chỗ duy nhất cần sửa |
+| `index.html` | Giao diện và phần code chính. Phần **CONFIG** ở đầu thẻ `<script>` là chỗ duy nhất cần sửa |
+| `js/cay3d.js` | Cây 3D (WebGL2, không dùng thư viện ngoài) |
+| `js/hanh-trinh.js` | Trang "Hành trình": xem lại từ ngày đầu |
+| `js/cung-luc.js` | Phòng "Chạm nhau" và "Vẽ chung" |
+| `js/thoai.js` | Ghi và nghe lời nhắn thoại |
+| `sw.js` | Giữ sẵn web trong máy: mở là hiện ngay, mất mạng vẫn xem được, tự thu nhỏ ảnh |
+| `vendor/` | Thư viện Supabase, để sẵn trong web cho nhanh |
 | `assets/cover.jpg` | Ảnh mặc định, hiện khi chưa ai đổi ảnh |
 | `icons/`, `manifest.webmanifest` | Biểu tượng khi bấm "Thêm vào màn hình chính" |
 | `supabase-setup.sql` | Đoạn lệnh tạo toàn bộ bảng và kho ảnh, dùng khi cài mới từ đầu |
@@ -47,3 +53,14 @@ Thêm câu hỏi: thêm dòng vào cuối `QUESTIONS` trong `index.html`. Câu h
 - Thấy người kia đang mở web và "gõ nhẹ" (dùng Supabase Realtime, không lưu gì).
 - Không cần chạy thêm SQL: các mục mới nằm trong bảng `extras`, kiểu `pick`, phân biệt bằng `data.list`.
 - `assets/vietnam.json`: hình bản đồ 63 tỉnh thành (trước tháng 7/2025) từ svg-maps.com, giấy phép CC BY 4.0.
+
+## Bản 4 có gì thêm
+
+- **Cây 3D**: kéo để xoay, chạm vào hoa, quả, thẻ để đọc lại, xem toàn màn hình và kéo thanh ngày để thấy cây lớn dần. Tắt được trong Cài đặt, khi đó web dùng cây phẳng như trước.
+- **Hành trình**: ảnh, nhật ký, nét vẽ, nơi đã đến xếp theo ngày từ 16/5/2025, tự chạy được.
+- **Cùng lúc**: khi cả hai cùng mở web thì chạm nhau trên màn hình hoặc vẽ chung một bức. Chỉ bức vẽ bấm lưu mới được cất lại.
+- **Lời nhắn thoại**: tối đa 30 giây. Lần đầu máy sẽ hỏi quyền dùng micro.
+- **Thả tim** cho khoảnh khắc, bức vẽ, lời thoại. Chạm hai lần vào ảnh cũng được.
+- **Nhanh hơn**: chỉ vẽ lại phần thay đổi, bấm là thấy ngay rồi mới gửi đi (gửi lỗi thì trả lại như cũ), nhật ký chỉ dựng những trang đang xem.
+- Có bản mới thì web tự báo, bấm "Cập nhật" là xong.
+- Không cần chạy thêm SQL: lời thoại và tim nằm trong bảng `extras`, kiểu `pick`, `data.list` là `voice` và `heart`.
